@@ -1,0 +1,282 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Suivi collecte Faso Fruits</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Mise en page : en-tête, onglets par base, puis résumé, taux par ville, matrice enquêteur x ville */
+:root{--bg:#f6f7f5;--surface:#fff;--ink:#1b1f1c;--muted:#626a64;--line:#e1e4df;--track:#e9ece7;--accent:#257de0;--accent-soft:#e3eefb;--zero:#a3aaa4;
+--f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141714;--surface:#1c201d;--ink:#eef1ee;--muted:#9aa39c;--line:#2c312d;--track:#2a2f2b;--accent:#338ced;--accent-soft:#1c2c40;--zero:#667068;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141714;--surface:#1c201d;--ink:#eef1ee;--muted:#9aa39c;--line:#2c312d;--track:#2a2f2b;--accent:#338ced;--accent-soft:#1c2c40;--zero:#667068;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-head);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:16px}
+.sub{color:var(--muted);margin:4px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:500 14px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab:focus-visible,.tog:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font:600 30px var(--f-head);font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{color:var(--muted);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card p.h{color:var(--muted);margin:0;font-size:13px}
+.notice{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:13px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.crow{display:grid;grid-template-columns:110px 1fr 150px;gap:12px;align-items:center}
+.crow .n{font-weight:500}
+.bar{position:relative;height:12px;background:var(--track);border-radius:6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px 4px 4px 6px;min-width:0}
+.crow .t{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crow .t b{font-weight:600}.crow .t span{color:var(--muted)}
+.na{color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:500;color:var(--muted);font-size:12px}
+td.z{color:var(--zero)}
+td.c{font-weight:600}
+tfoot td{font-weight:600;border-bottom:0}
+.heat{display:inline-block;min-width:28px;padding:2px 6px;border-radius:5px;background:var(--accent-soft);font-weight:600}
+.mini{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-left:8px}
+.foot{color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){.crow{grid-template-columns:1fr;gap:4px}.crow .t{text-align:left}h1{font-size:22px}}
+</style>
+<div class="wrap">
+<header><h1>Suivi de collecte Faso Fruits</h1><p class="sub" id="asof"></p></header>
+<div class="tabs" role="tablist" id="tabs"></div>
+<main id="panel"></main>
+<div class="foot" id="foot"></div>
+</div>
+<script>
+var DATA={
+ "vin": [
+  {
+   "id": 929156723,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Ouagadougou",
+   "agent": "70516432",
+   "date": "2026-12-05"
+  },
+  {
+   "id": 929336344,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-06"
+  },
+  {
+   "id": 929366181,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-06"
+  },
+  {
+   "id": 930465654,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-08"
+  },
+  {
+   "id": 930984503,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Bobo-Dioulasso",
+   "agent": "Palenfo sié",
+   "date": "2026-12-08"
+  },
+  {
+   "id": 932411767,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-10"
+  },
+  {
+   "id": 932662988,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Ouagadougou",
+   "agent": "Joyeux Market",
+   "date": "2026-12-10"
+  },
+  {
+   "id": 933377649,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Bobo-Dioulasso",
+   "agent": "PALENFO sié",
+   "date": "2026-12-11"
+  },
+  {
+   "id": 933377657,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Bobo-Dioulasso",
+   "agent": "Palenfo sié",
+   "date": "2026-12-11"
+  },
+  {
+   "id": 933377672,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Bobo-Dioulasso",
+   "agent": "PALENFO sié",
+   "date": "2026-12-11"
+  },
+  {
+   "id": 933482962,
+   "groupe": "HORECA, bars et maquis",
+   "ville": "Bobo-Dioulasso",
+   "agent": "PALENFO sié",
+   "date": "2026-12-11"
+  },
+  {
+   "id": 934187855,
+   "groupe": "Cavistes et distributeurs spécialisés",
+   "ville": "Bobo-Dioulasso",
+   "agent": "Palenfo sié",
+   "date": "2026-12-12"
+  }
+ ],
+ "vinaigre": [
+  {
+   "id": 929156722,
+   "groupe": "Distributeurs et détaillants",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-04"
+  },
+  {
+   "id": 929173807,
+   "groupe": "HORECA et professionnels de cuisine",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-05"
+  },
+  {
+   "id": 929345032,
+   "groupe": "HORECA et professionnels de cuisine",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-06"
+  },
+  {
+   "id": 929366175,
+   "groupe": "Distributeurs et détaillants",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-04"
+  },
+  {
+   "id": 929563374,
+   "groupe": "Distributeurs et détaillants",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-06"
+  },
+  {
+   "id": 931179180,
+   "groupe": "HORECA et professionnels de cuisine",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-07"
+  },
+  {
+   "id": 932412382,
+   "groupe": "HORECA et professionnels de cuisine",
+   "ville": "Ouagadougou",
+   "agent": "Fadilatou",
+   "date": "2026-12-10"
+  },
+  {
+   "id": 933482953,
+   "groupe": "Distributeurs et détaillants",
+   "ville": "Bobo-Dioulasso",
+   "agent": "PALENFO sié",
+   "date": "2026-12-11"
+  }
+ ],
+ "ethanol": [
+  {
+   "id": 932411777,
+   "groupe": "Centres de santé et laboratoires",
+   "ville": "Ouagadougou",
+   "agent": "NOBA Eloi",
+   "date": "2026-12-10"
+  }
+ ]
+};
+var CITIES=["Ouagadougou","Bobo-Dioulasso","Koudougou","Banfora","Ouahigouya"];
+var CITY_ALIAS={"ouagadougou":"Ouagadougou","ouaga":"Ouagadougou","bobo-dioulasso":"Bobo-Dioulasso","bobo":"Bobo-Dioulasso","koudougou":"Koudougou","banfora":"Banfora","ouahigouya":"Ouahigouya"};
+var AGENTS=["Noba Eloi","Orokiatou","Kabore Fatim","Savadogo Boukari","Hema Kawar Seydou","Ouedraogo Fadilatou","Palenfo Sié"];
+var ALIAS={"noba eloi":"Noba Eloi","fadilatou":"Ouedraogo Fadilatou"};
+var UNK="Agent non identifié";
+/* Quotas du PDF "Liste des enquêteur et quota" : ordre Ouaga, Bobo, Koudougou, Banfora, Ouahigouya */
+var BASES=[
+ {id:"vin",label:"Vin de pomme de cajou",sub:"Distributeurs et HORECA",
+  groups:[{n:"Cavistes et distributeurs spécialisés",q:[4,3,1,1,1]},{n:"HORECA, bars et maquis",q:[5,4,0,0,0]}]},
+ {id:"vinaigre",label:"Vinaigre de cajou",sub:"Distributeurs et HORECA",
+  groups:[{n:"Distributeurs et détaillants",q:[5,4,1,1,1]},{n:"HORECA et professionnels de cuisine",q:[5,4,0,0,0]}]},
+ {id:"ethanol",label:"Éthanol",sub:"Distributeurs, structures de santé et industriels",
+  groups:[{n:"Grossistes, distributeurs techniques et pharmacies",q:[3,2,0,0,0]},{n:"Structures de santé, laboratoires et recherche",q:[3,2,0,0,0]},{n:"Savonneries, cosmétiques et utilisateurs industriels",q:[2,2,0,0,0]},{n:"Transformateurs et industrie",q:[4,2,0,0,0]}]}
+];
+var GALIAS={"centres de santé et laboratoires":"Structures de santé, laboratoires et recherche"};
+function norm(s){return String(s||"").trim().toLowerCase()}
+function agentName(a){var k=norm(a);if(ALIAS[k])return ALIAS[k];for(var i=0;i<AGENTS.length;i++)if(norm(AGENTS[i])===k)return AGENTS[i];return UNK}
+function pct(c,q){return q>0?Math.round(c/q*1000)/10:null}
+function fmt(p){return p===null?"—":String(p).replace(".",",")+" %"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function compute(b){
+ var recs=(DATA[b.id]||[]).map(function(r){return{city:CITY_ALIAS[norm(r.ville)]||r.ville,agent:agentName(r.agent),groupe:GALIAS[norm(r.groupe)]||r.groupe,date:r.date}});
+ var qc=CITIES.map(function(_,i){return b.groups.reduce(function(s,g){return s+g.q[i]},0)});
+ var cc=CITIES.map(function(c){return recs.filter(function(r){return r.city===c}).length});
+ var agents=AGENTS.slice();if(recs.some(function(r){return r.agent===UNK}))agents.push(UNK);
+ var m=agents.map(function(a){return CITIES.map(function(c){return recs.filter(function(r){return r.agent===a&&r.city===c}).length})});
+ var gc=b.groups.map(function(g){return recs.filter(function(r){return r.groupe===g.n}).length});
+ var dates=recs.map(function(r){return r.date}).sort();
+ return{recs:recs,qc:qc,cc:cc,agents:agents,m:m,gc:gc,tq:qc.reduce(function(a,b){return a+b},0),tc:recs.length,first:dates[0],last:dates[dates.length-1]}
+}
+function render(b){
+ var d=compute(b),h="";
+ var active=d.agents.filter(function(a,i){return a!==UNK&&d.m[i].some(function(x){return x>0})}).length;
+ h+='<div class="kpis"><div class="kpi"><div class="l">Fiches collectées</div><div class="v">'+d.tc+'</div><div class="s">'+(d.tc?'du '+d.first.split("-").reverse().join("/")+' au '+d.last.split("-").reverse().join("/"):'aucune fiche reçue')+'</div></div>'
+  +'<div class="kpi"><div class="l">Quota prévu</div><div class="v">'+d.tq+'</div><div class="s">établissements</div></div>'
+  +'<div class="kpi"><div class="l">Taux de collecte</div><div class="v">'+fmt(pct(d.tc,d.tq))+'</div><div class="s">'+Math.max(d.tq-d.tc,0)+' fiches restantes</div></div>'
+  +'<div class="kpi"><div class="l">Enquêteurs actifs</div><div class="v">'+active+'</div><div class="s">sur '+AGENTS.length+' dans la liste</div></div></div>';
+ h+='<div style="height:20px"></div>';
+ if(!d.tc)h+='<div class="notice" style="margin-bottom:20px">La base Éthanol exportée ne contient aucune fiche (fichier vide). Les quotas sont affichés, les taux sont à 0 % en attendant les premières collectes.</div>';
+ h+='<section class="card"><h2>Taux de collecte par ville</h2><p class="h">Fiches collectées rapportées au quota prévu de la ville.</p><div class="rows">';
+ CITIES.forEach(function(c,i){
+  var q=d.qc[i],n=d.cc[i],p=pct(n,q),w=q>0?Math.min(n/q,1)*100:0;
+  h+='<div class="crow"><div class="n">'+c+'</div><div class="bar" title="'+c+' : '+n+' sur '+q+'"><i style="width:'+w+'%"></i></div>'
+   +'<div class="t">'+(q>0?'<b>'+fmt(p)+'</b> <span>('+n+' / '+q+')</span>':'<span class="na">Pas de quota</span>')+'</div></div>'});
+ h+='</div></section><div style="height:20px"></div>';
+ h+='<section class="card"><h2>Collectes par enquêteur et par ville</h2><p class="h">Nombre de fiches saisies, une fiche étant un questionnaire complet.</p><div class="scroll"><table><thead><tr><th>Enquêteur</th>'+CITIES.map(function(c){return'<th>'+c+'</th>'}).join('')+'<th>Total</th></tr></thead><tbody>';
+ var mx=Math.max.apply(null,d.m.map(function(r){return r.reduce(function(a,b){return a+b},0)}).concat([1]));
+ d.agents.forEach(function(a,i){
+  var t=d.m[i].reduce(function(x,y){return x+y},0);
+  h+='<tr><td>'+esc(a)+'</td>'+d.m[i].map(function(x){return x?'<td><span class="heat">'+x+'</span></td>':'<td class="z">0</td>'}).join('')+'<td class="c">'+t+'<span class="mini" style="width:'+Math.round(t/mx*48)+'px"></span></td></tr>'});
+ h+='</tbody><tfoot><tr><td>Total</td>'+d.cc.map(function(x){return'<td>'+x+'</td>'}).join('')+'<td>'+d.tc+'</td></tr></tfoot></table></div></section><div style="height:20px"></div>';
+ h+='<section class="card"><h2>Taux par catégorie de cible</h2><div class="scroll"><table><thead><tr><th>Catégorie</th><th>Collectées</th><th>Quota</th><th>Taux</th></tr></thead><tbody>';
+ var known=b.groups.map(function(g){return g.n});var oth=d.recs.filter(function(r){return known.indexOf(r.groupe)<0}).length;
+ b.groups.forEach(function(g,i){var q=g.q.reduce(function(a,b){return a+b},0);h+='<tr><td>'+esc(g.n)+'</td><td>'+d.gc[i]+'</td><td>'+q+'</td><td class="c">'+fmt(pct(d.gc[i],q))+'</td></tr>'});
+ if(oth)h+='<tr><td>Autre catégorie (hors quota)</td><td>'+oth+'</td><td>0</td><td class="c">—</td></tr>';
+ h+='</tbody></table></div></section>';
+ return h}
+var cur="vin";
+function show(id){cur=id;var b=BASES.filter(function(x){return x.id===id})[0];
+ document.getElementById("panel").innerHTML=render(b);
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.setAttribute("aria-selected",t.dataset.id===id)});
+ try{history.replaceState(null,"","#"+id)}catch(e){}}
+document.getElementById("tabs").innerHTML=BASES.map(function(b){return'<button class="tab" role="tab" data-id="'+b.id+'">'+b.label+'</button>'}).join("");
+document.getElementById("tabs").addEventListener("click",function(e){var t=e.target.closest(".tab");if(t)show(t.dataset.id)});
+var all=[].concat(DATA.vin,DATA.vinaigre,DATA.ethanol).map(function(r){return r.date}).sort();
+document.getElementById("asof").textContent="Données exportées le 14 décembre 2026 · "+BASES.length+" bases · quotas issus de la liste des enquêteurs";
+document.getElementById("foot").innerHTML='<span>Les fiches dont le champ enquêteur contient un numéro de téléphone (70516432) ou un nom de point de vente (Joyeux Market) sont comptées dans « Agent non identifié ».</span><span>Les quotas de la catégorie HORECA s’appliquent aux bases Vin et Vinaigre, car ces deux questionnaires ciblent les mêmes établissements.</span>';
+var hs=(location.hash||"").replace("#","");show(BASES.some(function(b){return b.id===hs})?hs:"vin");
+window.addEventListener("hashchange",function(){var x=location.hash.replace("#","");if(BASES.some(function(b){return b.id===x}))show(x)});
+</script>
+
+</body></html>
